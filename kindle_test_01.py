@@ -3,24 +3,28 @@ import datetime
 import io
 import os
 import textwrap
+from zoneinfo import ZoneInfo
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 758, 1024  # Kindle Paperwhite 6 (PW2)
 CSV_URL = "https://docs.google.com/spreadsheets/d/13vHcz0JGLfoTsgyrXpEm-wRuL1Cg5v94RwbCkyVWGQo/export?format=csv&gid=0"
 LAT, LON = 45.4642, 9.1900  # Milano
+TZ_ROME = ZoneInfo("Europe/Rome")
 
 
 def load_font(size, bold=False):
     candidates = (
         [
-            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",  # Ubuntu / GitHub Actions
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",    # macOS
             "/Library/Fonts/Arial Bold.ttf",
             "/System/Library/Fonts/Helvetica.ttc",
         ]
         if bold
         else [
-            "/System/Library/Fonts/Supplemental/Arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",       # Ubuntu / GitHub Actions
+            "/System/Library/Fonts/Supplemental/Arial.ttf",         # macOS
             "/Library/Fonts/Arial.ttf",
             "/System/Library/Fonts/Helvetica.ttc",
         ]
@@ -30,7 +34,7 @@ def load_font(size, bold=False):
             return ImageFont.truetype(path, size)
         except OSError:
             continue
-    return ImageFont.load_default()
+    return ImageFont.load_default(size=size)
 
 
 def get_weather():
@@ -46,7 +50,7 @@ def get_weather():
 
 
 def get_menu_for_today(today_str, now=None):
-    ref_date = now or datetime.datetime.now()
+    ref_date = now or datetime.datetime.now(TZ_ROME)
     valid_dates = {
         today_str.strip(),
         ref_date.strftime("%Y-%m-%d"),
@@ -73,7 +77,7 @@ def get_menu_for_today(today_str, now=None):
 
 
 def main():
-    now = datetime.datetime.now()
+    now = datetime.datetime.now(TZ_ROME)
     today_str = now.strftime("%d/%m/%Y")
 
     img = Image.new("RGB", (W, H), "white")
@@ -131,7 +135,7 @@ def main():
     # Footer
     draw.text((24, 965), f"Aggiornato: {now.strftime('%H:%M')}", fill="black", font=font_small)
 
-    # Conversione E-Ink: 1-bit con dithering
+    # Conversione E-Ink
     out = "dashboard.png"
     eink = img.convert("L")
     eink.save(out, optimize=True)
