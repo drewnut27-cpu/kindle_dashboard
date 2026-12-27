@@ -132,7 +132,7 @@ def main():
     draw.text((24, 965), f"Aggiornato: {now.strftime('%H:%M')}", fill="black", font=font_small)
 
     # Conversione E-Ink: 1-bit con dithering
-    out = os.path.expanduser("~/home/runner/dashboard_kindle/dashboard.png")
+    out = os.path.expanduser("~/home/runner/kindle_dashboard/dashboard.png")
     eink = img.convert("L")
     eink.save(out, optimize=True)
 
