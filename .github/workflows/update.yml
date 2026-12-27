@@ -1,0 +1,36 @@
+name: Aggiorna Dashboard Kindle
+
+on:
+  schedule:
+    # 06:00 UTC = 07:00 ora italiana (solare)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installa dipendenze
+        run: pip install -r requirements.txt
+
+      - name: Genera dashboard.png
+        run: python kindle_test_01.py
+
+      - name: Salva dashboard.png nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard.png
+          git diff --cached --quiet || git commit -m "Aggiornamento automatico dashboard"
+          git push
