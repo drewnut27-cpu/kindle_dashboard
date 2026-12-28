@@ -3,7 +3,8 @@ name: Aggiorna Dashboard Kindle
 on:
   schedule:
     # 06:00 UTC = 07:00 ora italiana (solare)
-    - cron: '0 6 * * *'
+       - cron: '17 6-22 * * *'
+      timezone: 'Europe/Rome'
   workflow_dispatch:
 
 permissions:
